@@ -38,8 +38,8 @@ tools/check_references.sh                         # no internal references (patt
 - Fail fast. Missing code from the setup (`weights.REQUIRED`, `install_dinov2`), a bad camera spec, an object that does not load: raise with a message that says what
   to do (as `nemo.install_dinov2` and `objects.load` do). No silent defaults.
 - `--camera` is optional: a documented exception to the core's rule "`--camera` explicit and required". The node takes
-  its cameras at the start or at run time on `<node>/cameras`, and never guesses one. Every camera it reads is named,
-  on the command line or in a request.
+  its cameras at the start or at run time on `xblick/<domain>/<node>/cameras`, and never guesses one. Every camera it reads is
+  named, on the command line or in a request.
 - Queryables answer in Zenoh's thread at once, from the state that `lock` guards (`accepted`, the parameter
   `object`). `start`, `stop`, `add` and `remove` are checked and accepted there, and the loop applies them
   (`apply_cameras`, `apply_parameters`) between frames. Only `make` answers later, in a thread of its own, with its
@@ -52,7 +52,7 @@ tools/check_references.sh                         # no internal references (patt
   a partial or unchecked file get its final name. `download_only` is in `leave_out` of `declare_options`;
   `no_download` is a read-only parameter. `xblick.weights.parse_args` lifts `required` options for
   `--download-only` (spelled out).
-- Core pin: `xblick>=0.5.14,<0.6` (the core's Python package, `durchblick` up to 0.3 and `blick` in 0.4; uses
+- Core pin: `xblick>=0.6,<0.7` (the core's Python package, `durchblick` up to 0.3 and `blick` in 0.4; uses
   `xblick.rgbd`: `CameraSpec`, `RGBDInputs`, `FramePreparer`, `collect_views`, `Distorter`; `xblick.paths`,
   `xblick.node`). For a core change needed here: release the core, raise the pin and the rev, `uv lock`.
 - Keep options, topics and numbers in README and `docs/` in sync with the code in the same commit. Follow the core's
@@ -71,7 +71,7 @@ tools/check_references.sh                         # no internal references (patt
 | Node crashes on the first compressed subscriber of `instances` | Default JPEG codec on a 16-bit image | The `instances` publisher uses `codec="png"`. It is created with the first frame (colour `camera_info`) and follows camera changes |
 | Labels do not fit a distorted camera's image | Masks are found in the undistorted frame | `--segments` maps them back with `xblick.rgbd.Distorter`. Do not publish undistorted labels into a distorted camera's image |
 | Depth input of a camera | The node needs depth in the colour camera's geometry | `<camera>/<depth>` is 16UC1 mm in the colour geometry, paired by stamp (`--history` frames). Azure Kinect: `depth_to_color`. rc_visard: `ffs/depth` on `color=left` |
-| `make` times out | No segmenter on the camera spec, or no camera motion | `:segmenter=NAME` (an xblick-sam3 instance); views at least `--min-angle` apart seen from the object; camera pose from `<camera>/tf_static` or `<camera>/tf`. `make` has its own thread; the frame loop goes on |
+| `make` times out | No segmenter on the camera spec, or no camera motion | `:segmenter=NAME` (an xblick-sam3 instance); views at least `--min-angle` apart seen from the object; camera pose from `/tf_static` or `/tf`. `make` has its own thread; the frame loop goes on |
 | Two sessions do not see each other | A session given only `--connect` does not listen, and the router does not route between such sessions | Start nodes without endpoints (they find the PC's router) |
 | First query after opening a session gets no reply | Queryables need a moment | `query()` repeats until its timeout |
 
@@ -97,7 +97,7 @@ tools/check_references.sh                         # no internal references (patt
 | Console scripts | `xblick-nemo` (node), `xblick-nemo-objects` (client: list, add, remove, make, cameras), `xblick-nemo-make` (object from image files and masks or boxes) |
 | Camera spec | `CAMERA[:color=NAME][:depth=NAME][:segmenter=NAME]`, defaults `color`, `depth` |
 | Outputs | `<camera>/<node>/detections_3d`; with `--segments` `<camera>/<node>/instances` (mono16 PNG) and `detections_2d` |
-| Queryables | `<node>/cameras` (`start`, `stop`), `<node>/objects` (`add`, `remove`, `make`) |
+| Queryables | `xblick/<domain>/<node>/cameras` (`start`, `stop`), `xblick/<domain>/<node>/objects` (`add`, `remove`, `make`) |
 | `--node` / `--autocast` / `--device` | `nemo` / `bfloat16` / `cuda` |
 | `--mask-threshold` / `--conf-threshold` | 0.5 / 1.2 |
 | `--inlier-distance` / `--min-inliers` / `--min-inlier-ratio` | 0.01 m / 50 / 0.3 |

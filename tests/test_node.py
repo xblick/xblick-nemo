@@ -13,6 +13,7 @@ import time
 
 import pytest
 import torch
+from xblick import topics
 from xblick.parameters import ParameterClient
 from xblick.session import open_session, replies
 
@@ -40,7 +41,8 @@ def test_the_objects_to_find_are_a_live_parameter(tmp_path):
     client = ParameterClient(session, "nemo")
 
     def ask(payload=None) -> dict:
-        got = [r for r in replies(session, "nemo/objects", 2.0, **({"payload": payload} if payload else {}))
+        got = [r for r in replies(session, topics.own(topics.domain_of(session), "nemo/objects"), 2.0,
+                                  **({"payload": payload} if payload else {}))
                if r.ok is not None]
         return json.loads(got[0].ok.payload.to_bytes()) if got else {}
 
@@ -119,7 +121,8 @@ def test_queries_are_answered_at_once_while_the_model_works(tmp_path):
 
     def ask(key, payload=None):
         began = time.monotonic()
-        got = replies(session, key, 3.0, **({"payload": payload} if payload else {}))
+        got = replies(session, topics.own(topics.domain_of(session), key), 3.0,
+                      **({"payload": payload} if payload else {}))
         took = time.monotonic() - began
         assert not any(r.err is not None and timed_out(r) for r in got), "".join(output)
         assert len(got) == 1 and got[0].ok is not None, ([r.err.payload.to_string() for r in got if r.err], output)

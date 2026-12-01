@@ -42,7 +42,7 @@ makes, saves and adds the object. Three conditions apply.
 2. You select the instance with `--label` or with `--sam-id`. With a label, the node takes the largest instance of
    that label.
 3. The views are at least `--min-angle` degrees apart, seen from the object. Move the camera or the object. The node
-   reads the camera's pose from `<camera>/tf_static` (a fixed camera, `xblick cam --pose`) or `<camera>/tf` (a
+   reads the camera's pose from `/tf_static` (a fixed camera, `xblick cam --pose`) or `/tf` (a
    moving one). Without motion the command ends with a timeout.
 
 The node makes the object in a thread of its own, so it continues to process frames.
@@ -68,7 +68,7 @@ a depth stream `<CAMERA>/<depth>` in `16UC1` millimetres. The depth must be in t
 | --- | --- | --- |
 | `--objects-dir DIR` | the data directory | The directory of the objects, `~/.local/share/xblick/nemo/` by default. The node expands `~` and `${VAR}` in it. |
 | `--object NAME` | none | Finds this object from the start. You can repeat the option. Live: it changes while the node runs. |
-| `--camera SPEC` | none | Reads this camera from the start. You can repeat the option, or leave it out and start the cameras on `<node>/cameras`. |
+| `--camera SPEC` | none | Reads this camera from the start. You can repeat the option, or leave it out and start the cameras on `xblick/<domain>/<node>/cameras`. |
 | `--node NAME` | `nemo` | Sets the node's part of the topics. |
 | `--segments` | off | Also publishes `instances` and `detections_2d`. |
 | `--autocast` | `bfloat16` | Selects the decoder's number format: `bfloat16` or `none` for float32. |
@@ -121,8 +121,8 @@ The queryables take the same requests as JSON.
 
 | Queryable | Requests |
 | --- | --- |
-| `<node>/cameras` | `{"start": SPEC}`, `{"stop": CAMERA}` |
-| `<node>/objects` | `{"add": NAME}`, `{"remove": NAME}`, `{"make": {"camera": CAMERA, "name": NAME, "label": LABEL, "views": 4, "min_angle": 15, "timeout": 60}}` |
+| `xblick/<domain>/<node>/cameras` | `{"start": SPEC}`, `{"stop": CAMERA}` |
+| `xblick/<domain>/<node>/objects` | `{"add": NAME}`, `{"remove": NAME}`, `{"make": {"camera": CAMERA, "name": NAME, "label": LABEL, "views": 4, "min_angle": 15, "timeout": 60}}` |
 
 A `make` request takes `"sam_id": ID` in place of `"label"`.
 

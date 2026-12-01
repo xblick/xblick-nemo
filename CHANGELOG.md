@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.0 (prepared, not released)
+
+### Changed
+
+- Durchblick 0.6 (`xblick>=0.6,<0.7`): every topic is in the format of ROS 2 Lyrical on `rmw_zenoh`, and a node of
+  0.6 exchanges no data with programs of 0.5. The status goes to ROS's `/diagnostics` with the camera as its
+  `hardware_id` (was `<camera>/diagnostics`); a `make` takes the camera's pose from ROS's global `/tf_static` and
+  `/tf`.
+- The queryables moved below the ROS domain: `xblick/<domain>/<node>/cameras` and `xblick/<domain>/<node>/objects`
+  (were `<node>/cameras`, `<node>/objects`). `xblick-nemo-objects` asks there; a client of its own builds the key
+  with `xblick.topics.own(topics.domain_of(session), ...)`.
+
 ## 0.2.6 (2026-11-18)
 
 The Durchblick core 0.5.14.

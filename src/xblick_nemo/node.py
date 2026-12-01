@@ -25,17 +25,17 @@ Published per camera, stamped as the frame, in the colour camera's frame (undist
   ``<CAMERA>/<node>/detections_2d``, in the colour camera's own image (its size; a camera with lens distortion through
   xblick.rgbd.Distorter: the masks are found in the undistorted frame)
 
-Queryables: ``<node>/cameras`` ({"start": SPEC} | {"stop": CAMERA}; xblick-nemo-objects cameras) and
-``<node>/objects`` ({"add": NAME} | {"remove": NAME} | {"make": {"camera": CAMERA, "name": NAME, "label": LABEL |
-"sam_id": ID, "views": 4, "min_angle": 15, "timeout": 60}}; xblick-nemo-objects). They answer at once, while the
-model works: a start, stop, add or remove is checked and answered with the cameras or objects as they are from the
-next frame on, and the frame loop applies it then. make collects the camera's next views of the object at least
-``min_angle`` degrees apart seen from it (Durchblick's collect_views: the camera's pose from <camera>/tf_static and
-<camera>/tf; move the camera or the object), the object's mask in each from the camera's segmenter (its spec's
+Queryables: ``xblick/<domain>/<node>/cameras`` ({"start": SPEC} | {"stop": CAMERA}; xblick-nemo-objects cameras) and
+``xblick/<domain>/<node>/objects`` ({"add": NAME} | {"remove": NAME} | {"make": {"camera": CAMERA, "name": NAME,
+"label": LABEL | "sam_id": ID, "views": 4, "min_angle": 15, "timeout": 60}}; xblick-nemo-objects). They answer at
+once, while the model works: a start, stop, add or remove is checked and answered with the cameras or objects as
+they are from the next frame on, and the frame loop applies it then. make collects the camera's next views of the object at
+least ``min_angle`` degrees apart seen from it (Durchblick's collect_views: the camera's pose from /tf_static and
+/tf; move the camera or the object), the object's mask in each from the camera's segmenter (its spec's
 ``:segmenter=NAME``, e.g. an xblick-sam3 instance: by its label, the largest such instance, or by its id), makes and
 saves the object, adds it from the next frame on, and answers then: within the request's ``timeout`` and the time to
 encode and save, in a thread of its own (the frames go on). The cameras can be given at the start (--camera) or later
-on ``<node>/cameras`` alone.
+on ``xblick/<domain>/<node>/cameras`` alone.
 
 Weights (weights.py; in the node's cache directory ~/.cache/xblick/nemo, or --weights-dir): a missing checkpoint is
 joined from its shards in the submodule at the start, before the model loads; --no-download ends the node instead.
@@ -144,7 +144,8 @@ def main(argv=None) -> int:
                         help="where the objects are (<DIR>/NeMO/<name>/; default: the node's data directory, "
                              "~/.local/share/xblick/nemo or $XBLICK_HOME/data/nemo)")
     parser.add_argument("--object", action="append", default=[],
-                        help="an object to find (repeated; at run time: the parameter object, or <node>/objects)")
+                        help="an object to find (repeated; at run time: the parameter object, or "
+                             "xblick/<domain>/<node>/objects)")
     parser.add_argument("--camera", action="append", default=[], metavar="SPEC",
                         help="CAMERA[:color=NAME][:depth=NAME][:segmenter=NAME] (repeated; also at run time)")
     parser.add_argument("--node", default=NODE)
@@ -470,9 +471,13 @@ def main(argv=None) -> int:
 
     applied = [sorted(loaded)]
     # answered at once in Zenoh's threads from the state kept here; the loop applies what they accepted
-    cameras_queryable = session.declare_queryable(topics.check_name(f"{args.node}/{CAMERAS}"), on_cameras_query)
-    objects_queryable = session.declare_queryable(topics.check_name(f"{args.node}/{OBJECTS}"), on_objects_query)
-    print(f"xblick-nemo: objects {sorted(loaded)} of {objects_dir}; {args.node}/{CAMERAS}, {args.node}/{OBJECTS}; "
+    domain = topics.domain_of(session)  # the queryables: keys of ours, xblick/<domain>/<node>/...
+    cameras_queryable = session.declare_queryable(topics.own(domain, topics.check_name(f"{args.node}/{CAMERAS}")),
+                                                  on_cameras_query)
+    objects_queryable = session.declare_queryable(topics.own(domain, topics.check_name(f"{args.node}/{OBJECTS}")),
+                                                  on_objects_query)
+    print(f"xblick-nemo: objects {sorted(loaded)} of {objects_dir}; xblick/{domain}/{args.node}/{CAMERAS}, "
+          f"xblick/{domain}/{args.node}/{OBJECTS}; "
           f"model on {args.device}", flush=True)
 
     def process(camera: Camera, frame, stamp: int):
@@ -610,8 +615,9 @@ def main(argv=None) -> int:
 def query(node: str, part: str, payload, timeout: float, args) -> dict:
     """Asks the node's queryable (with ``payload``) and returns its answer; SystemExit on its error or without an answer
     within ``timeout``."""
-    key = topics.check_name(f"{node}/{part}")
+    name = topics.check_name(f"{node}/{part}")
     session = open_from_args(args)
+    key = topics.own(topics.domain_of(session), name)  # xblick/<domain>/<node>/<part>
     end = time.monotonic() + timeout
     try:
         while time.monotonic() < end:  # right after the session opens a query can reach no queryable yet: ask again

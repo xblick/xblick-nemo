@@ -21,9 +21,9 @@ The node fits NeMO's object coordinates to the measured depth, so its poses are 
 | `<camera>/nemo/detections_3d` | `vision_msgs/Detection3DArray` | One detection per object, stamped as the frame: the object's name, its pose in the colour camera's frame, and its box. |
 | `<camera>/nemo/instances` | image, `mono16` | With `--segments`: the instance id of each pixel, in the colour camera's own image. |
 | `<camera>/nemo/detections_2d` | `vision_msgs/Detection2DArray` | With `--segments`: the 2D detections, as xblick-sam3 publishes them. |
-| `<camera>/diagnostics` | `diagnostic_msgs/DiagnosticArray` | The node's report with the frame rate in effect and the transport of each stream. |
-| `nemo/cameras` | queryable (JSON) | Starts and stops cameras at run time. |
-| `nemo/objects` | queryable (JSON) | Lists, adds, removes and makes objects at run time. |
+| `/diagnostics` | `diagnostic_msgs/DiagnosticArray` | The node's report with the frame rate in effect and the transport of each stream. |
+| `xblick/<domain>/nemo/cameras` | queryable (JSON) | Starts and stops cameras at run time. |
+| `xblick/<domain>/nemo/objects` | queryable (JSON) | Lists, adds, removes and makes objects at run time. |
 
 With `--segments`, xblick-foundationpose can use this node as its segmenter (`--camera CAMERA:segmenter=nemo`).
 
@@ -103,7 +103,7 @@ The options that most users change:
 | --- | --- | --- |
 | `--objects-dir DIR` | the data directory | Where the objects are, in place of `~/.local/share/xblick/nemo/`. |
 | `--object NAME` | none | Finds this object from the start. Repeat it for each object. Live: it changes while the node runs. |
-| `--camera SPEC` | none | Reads this camera from the start. Repeat it for more cameras. Without it the node starts with no camera, and you start cameras at run time on `nemo/cameras`. |
+| `--camera SPEC` | none | Reads this camera from the start. Repeat it for more cameras. Without it the node starts with no camera, and you start cameras at run time on `xblick/<domain>/nemo/cameras`. |
 | `--segments` | off | Also publishes `instances` and `detections_2d`. |
 | `--max-hz` | `20` | Limits the colour frames per second and camera. `0` or `none` takes every frame. |
 | `--local` | `auto` | Selects the transport for a camera on this host: `auto`, `shm` or `cuda`. |
