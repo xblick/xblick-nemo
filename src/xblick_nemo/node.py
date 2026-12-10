@@ -29,9 +29,9 @@ Queryables: ``xblick/<domain>/<node>/cameras`` ({"start": SPEC} | {"stop": CAMER
 ``xblick/<domain>/<node>/objects`` ({"add": NAME} | {"remove": NAME} | {"make": {"camera": CAMERA, "name": NAME,
 "label": LABEL | "sam_id": ID, "views": 4, "min_angle": 15, "timeout": 60}}; xblick-nemo-objects). They answer at
 once, while the model works: a start, stop, add or remove is checked and answered with the cameras or objects as
-they are from the next frame on, and the frame loop applies it then. make collects the camera's next views of the object at
-least ``min_angle`` degrees apart seen from it (Durchblick's collect_views: the camera's pose from /tf_static and
-/tf; move the camera or the object), the object's mask in each from the camera's segmenter (its spec's
+they are from the next frame on, and the frame loop applies it then. make collects the camera's next views of the
+object at least ``min_angle`` degrees apart seen from it (Durchblick's collect_views: the camera's pose from
+/tf_static and /tf; move the camera or the object), the object's mask in each from the camera's segmenter (its spec's
 ``:segmenter=NAME``, e.g. an xblick-sam3 instance: by its label, the largest such instance, or by its id), makes and
 saves the object, adds it from the next frame on, and answers then: within the request's ``timeout`` and the time to
 encode and save, in a thread of its own (the frames go on). The cameras can be given at the start (--camera) or later
